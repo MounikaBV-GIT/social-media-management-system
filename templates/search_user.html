@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1">Search Results</h1>
+                <p class="text-muted mb-0">Results for "{{ query }}"</p>
+            </div>
+            <a href="/" class="btn btn-outline-secondary">Back to Home</a>
+        </div>
+
+        <form method="get" action="/search-results/" class="row g-2 mb-4">
+            <div class="col-md-10">
+                <input type="text" name="q" value="{{ normalized_query }}" class="form-control" placeholder="Search users and posts">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </form>
+
+        <div class="mb-4">
+            <h2 class="h4">User Profiles</h2>
+            {% if users %}
+            <div class="list-group">
+                {% for result_user in users %}
+                <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="fw-bold">@{{result_user.user.username}}</div>
+                        {% if result_user.location %}
+                        <div class="text-muted small">{{result_user.location}}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/profile/{{result_user.user.username}}" class="btn btn-sm btn-outline-primary">View Profile</a>
+                        {% if result_user.user.username != user.username %}
+                        <form action="/follow" method="POST" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="follower" value="{{ user.username }}">
+                            <input type="hidden" name="user" value="{{ result_user.user.username }}">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            {% if result_user.user.username in following_users %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Unfollow</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-sm btn-success">Follow</button>
+                            {% endif %}
+                        </form>
+                        {% else %}
+                        <span class="btn btn-sm btn-secondary disabled">This is you</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">No users found.</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <h2 class="h4">Posts</h2>
+            {% if posts %}
+            <div class="row">
+                {% for post in posts %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <img src="{{post.image.url}}" class="card-img-top" alt="Post image" style="height: 220px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-1">@{{post.user}}</h5>
+                            <p class="card-text">{{post.caption}}</p>
+                            <a href="/profile/{{post.user}}" class="btn btn-sm btn-outline-primary">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">No posts found.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
