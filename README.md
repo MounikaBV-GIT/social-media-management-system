@@ -1,7 +1,8 @@
 # Social Media Management System
 - Developed using Python and Django.
 - A web application for managing social media activities.
-- [View Source Code](https://github.com/MounikaBV-GIT/social-media-management-system)
+# Live Project
+https://social-media-management-system-c8tr.onrender.com
 
 ## Project Overview
 A web-based social media application developed using Django that allows users to create profiles, share image posts, interact with other users, and explore content.
